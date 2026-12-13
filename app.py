@@ -1,4 +1,4 @@
-cat > ~/insta-youtube-downloader/app.py << 'EOF'
+cat > ~/insta-youtube-downloader/app.py << 'PYEOF'
 from flask import Flask, request, send_file, render_template, jsonify
 import yt_dlp
 import os
@@ -178,4 +178,4 @@ def health():
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port, debug=False)
-EOF
+PYEOF
