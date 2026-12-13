@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🎬 Video Downloader</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: white;
+    }
+
+    .logo {
+      font-size: 2.8rem;
+      font-weight: 800;
+      margin-bottom: 5px;
+      background: linear-gradient(135deg, #f953c6, #b91d73);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: #aaa;
+      margin-bottom: 30px;
+      font-size: 1rem;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 40px;
+      width: 100%;
+      max-width: 650px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+
+    .badges {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      color: #ddd;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.08);
+      color: white;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border 0.3s;
+    }
+
+    input[type="text"]:focus {
+      border-color: #f953c6;
+    }
+
+    input::placeholder {
+      color: #666;
+    }
+
+    .btn-fetch {
+      padding: 14px 20px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 0.95rem;
+      cursor: pointer;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: opacity 0.3s;
+    }
+
+    .btn-fetch:hover {
+      opacity: 0.85;
+    }
+
+    .quality-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    .quality-btn {
+      flex: 1;
+      min-width: 70px;
+      padding: 10px 5px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 10px;
+      color: #ccc;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+    }
+
+    .quality-btn.active {
+      background: linear-gradient(135deg, #f953c6, #b91d73);
+      border-color: transparent;
+      color: white;
+      font-weight: 700;
+    }
+
+    .quality-btn:hover {
+      border-color: #f953c6;
+    }
+
+    .btn-download {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #f953c6, #b91d73);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 1.1rem;
+      cursor: pointer;
+      font-weight: 700;
+      transition: opacity 0.3s, transform 0.2s;
+      margin-top: 5px;
+    }
+
+    .btn-download:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .btn-download:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Video Preview Card */
+    #preview {
+      display: none;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 15px;
+      display: none;
+      align-items: center;
+      gap: 15px;
+    }
+
+    #preview img {
+      width: 100px;
+      height: 65px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    #preview-info h3 {
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      color: #eee;
+    }
+
+    #preview-info p {
+      font-size: 0.78rem;
+      color: #888;
+    }
+
+    /* Status */
+    #status {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.92rem;
+      min-height: 24px;
+    }
+
+    .status-loading {
+      color: #667eea;
+    }
+
+    .status-success {
+      color: #4caf50;
+    }
+
+    .status-error {
+      color: #f44336;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      display: none;
+      margin-top: 15px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 10px;
+      overflow: hidden;
+      height: 8px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(135deg, #f953c6, #b91d73);
+      border-radius: 10px;
+      transition: width 0.4s ease;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .download-link {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 10px 25px;
+      background: linear-gradient(135deg, #4caf50, #2e7d32);
+      border-radius: 10px;
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: opacity 0.3s;
+    }
+
+    .download-link:hover {
+      opacity: 0.85;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 25px;
+      color: #555;
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    /* Spinner */
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 25px 20px; }
+      .input-group { flex-direction: column; }
+      .logo { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="logo">🎬 VidLoader</div>
+  <p class="subtitle">Download YouTube & Instagram videos instantly</p>
+
+  <div class="card">
+
+    <div class="badges">
+      <span class="badge">▶️ YouTube</span>
+      <span class="badge">📸 Instagram</span>
+      <span class="badge">🏆 Best Quality</span>
+      <span class="badge">🎵 MP3 Audio</span>
+      <span class="badge">⚡ Fast</span>
+    </div>
+
+    <!-- URL Input -->
+    <div class="input-group">
+      <input
+        type="text"
+        id="urlInput"
+        placeholder="Paste YouTube or Instagram URL here..."
+        onkeydown="if(event.key==='Enter') fetchInfo()"
+      />
+      <button class="btn-fetch" onclick="fetchInfo()">🔍 Fetch</button>
+    </div>
+
+    <!-- Video Preview -->
+    <div id="preview">
+      <img id="thumb" src="" alt="thumbnail" />
+      <div id="preview-info">
+        <h3 id="vid-title">Loading...</h3>
+        <p id="vid-meta"></p>
+      </div>
+    </div>
+
+    <!-- Quality Selector -->
+    <div class="quality-row">
+      <div class="quality-btn active" onclick="selectQuality('best', this)">🏆 Best</div>
+      <div class="quality-btn" onclick="selectQuality('1080', this)">🎥 1080p</div>
+      <div class="quality-btn" onclick="selectQuality('720', this)">📺 720p</div>
+      <div class="quality-btn" onclick="selectQuality('480', this)">📱 480p</div>
+      <div class="quality-btn" onclick="selectQuality('audio', this)">🎵 MP3</div>
+    </div>
+
+    <!-- Download Button -->
+    <button class="btn-download" id="dlBtn" onclick="startDownload()">
+      ⬇️ Download Video
+    </button>
+
+    <!-- Progress Bar -->
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Status -->
+    <div id="status"></div>
+
+  </div>
+
+  <div class="footer">
+    ⚡ Powered by yt-dlp &nbsp;|&nbsp; For personal use only
+  </div>
+
+  <script>
+    let selectedQuality = "best";
+
+    function selectQuality(q, el) {
+      selectedQuality = q;
+      document.querySelectorAll(".quality-btn").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    async function fetchInfo() {
+      const url = document.getElementById("urlInput").value.trim();
+      const status = document.getElementById("status");
+      const preview = document.getElementById("preview");
+
+      if (!url) {
+        setStatus("⚠️ Please paste a URL first!", "error");
+        return;
+      }
+
+      setStatus('<span class="spinner"></span> Fetching video info...', "loading");
+      preview.style.display = "none";
+
+      try {
+        const res = await fetch("/info", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url })
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          document.getElementById("thumb").src = data.thumbnail;
+          document.getElementById("vid-title").textContent = data.title;
+
+          const mins = Math.floor(data.duration / 60);
+          const secs = data.duration % 60;
+          document.getElementById("vid-meta").textContent =
+            `${data.platform} • ${data.uploader} • ${mins}:${String(secs).padStart(2,'0')}`;
+
+          preview.style.display = "flex";
+          setStatus("✅ Video found! Select quality and click Download.", "success");
+        } else {
+          setStatus("❌ " + data.error, "error");
+        }
+      } catch (err) {
+        setStatus("❌ Could not fetch video info.", "error");
+      }
+    }
+
+    async function startDownload() {
+      const url = document.getElementById("urlInput").value.trim();
+      const dlBtn = document.getElementById("dlBtn");
+      const progressWrap = document.getElementById("progressWrap");
+      const progressBar = document.getElementById("progressBar");
+
+      if (!url) {
+        setStatus("⚠️ Please paste a URL first!", "error");
+        return;
+      }
+
+      dlBtn.disabled = true;
+      dlBtn.textContent = "⏳ Downloading...";
+      progressWrap.style.display = "block";
+      progressBar.style.width = "30%";
+      setStatus('<span class="spinner"></span> Downloading... This may take a moment...', "loading");
+
+      // Fake progress animation
+      let progress = 30;
+      const fakeProgress = setInterval(() => {
+        if (progress < 85) {
+          progress += Math.random() * 8;
+          progressBar.style.width = progress + "%";
+        }
+      }, 800);
+
+      try {
+        const res = await fetch("/download", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url, quality: selectedQuality })
+        });
+
+        const data = await res.json();
+        clearInterval(fakeProgress);
+
+        if (data.success) {
+          progressBar.style.width = "100%";
+          setStatus(
+            `✅ Done! <a class="download-link" href="/get/${data.file_id}">⬇️ Click to Save "${data.title}"</a>`,
+            "success"
+          );
+        } else {
+          progressBar.style.width = "0%";
+          setStatus("❌ Error: " + data.error, "error");
+        }
+      } catch (err) {
+        clearInterval(fakeProgress);
+        progressBar.style.width = "0%";
+        setStatus("❌ Something went wrong. Try again!", "error");
+      }
+
+      dlBtn.disabled = false;
+      dlBtn.textContent = "⬇️ Download Video";
+    }
+
+    function setStatus(msg, type) {
+      const el = document.getElementById("status");
+      el.innerHTML = msg;
+      el.className = "";
+      if (type === "loading") el.classList.add("status-loading");
+      if (type === "success") el.classList.add("status-success");
+      if (type === "error") el.classList.add("status-error");
+    }
+  </script>
+
+</body>
+</html>
