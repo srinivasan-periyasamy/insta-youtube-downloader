@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: video-downloader
+    env: python
+    buildCommand: "apt-get install -y ffmpeg && pip install -r requirements.txt"
+    startCommand: "python app.py"
+    envVars:
+      - key: PORT
+        value: 5000
